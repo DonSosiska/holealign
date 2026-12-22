@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     go build -trimpath -ldflags "-X main.version=e2e" -o /out/ ./cmd/holealign-server ./cmd/holealign-agent
 
 # ---- holealign-server --------------------------------------------------------
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS server
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS server
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/holealign-server /usr/local/bin/holealign-server
@@ -25,7 +25,7 @@ CMD ["serve"]
 # ---- host: current Debian 12 base, packages from the 2024-06-01 snapshot -------------
 # openssh-server is pinned to 1:9.2p1-2+deb12u2 (vulnerable to CVE-2024-6387) on purpose: the
 # e2e run expects an EXPLOITABLE alert for it and then a RESOLVED one after upgrading it.
-FROM debian:bookworm-20261104-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS host
+FROM debian:bookworm-20261218-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS host
 RUN rm -f /etc/apt/sources.list.d/* /etc/apt/sources.list \
     && printf '%s\n' \
       'deb http://snapshot.debian.org/archive/debian/20240601T000000Z bookworm main' \
